@@ -18,6 +18,13 @@ const supabase = createClient(
   }
 )
 
+// 2026-11-02: 서버(Netlify)는 UTC로 동작해서 getHours()가 한국 시간보다 9시간 늦게 나옴
+// → 차트(클라이언트)는 한국 시간 기준이므로 시간대 그룹핑도 한국 시간(UTC+9, 서머타임 없음)으로 맞춤
+const KST_OFFSET_HOURS = 9
+function toKstHour(createdAt: string): number {
+  return (new Date(createdAt).getUTCHours() + KST_OFFSET_HOURS) % 24
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const placeId = searchParams.get("place_id")
@@ -45,7 +52,7 @@ export async function GET(req: NextRequest) {
   // 시간대별 그룹핑
   const hourlyMap = new Map<number, any[]>()
   for (const r of records) {
-    const hour = new Date(r.created_at).getHours()
+    const hour = toKstHour(r.created_at)
     const arr = hourlyMap.get(hour) ?? []
     arr.push(r)
     hourlyMap.set(hour, arr)
