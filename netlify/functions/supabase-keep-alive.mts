@@ -25,5 +25,6 @@ export default async (req: Request) => {
 }
 
 export const config: Config = {
-  schedule: "@daily",
+  // 6시간마다 실행 (UTC 기준 0·6·12·18시) — 하루 1회로는 Supabase 무료 플랜 활동 기준에 못 미쳐 일시정지 경고를 받음
+  schedule: "0 */6 * * *",
 }
